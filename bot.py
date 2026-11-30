@@ -18,7 +18,7 @@ os.chdir(BASE_DIR)
 os.makedirs(os.path.join(BASE_DIR, "data"), exist_ok=True)
 os.makedirs(os.path.join(BASE_DIR, "logs"), exist_ok=True)
 
-from telegram import InputMediaPhoto, Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton
+from telegram import InputMediaPhoto, Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton, WebAppInfo
 from telegram.ext import (
     Application, CommandHandler, CallbackQueryHandler, MessageHandler, TypeHandler,
     ApplicationHandlerStop, filters, ContextTypes,
@@ -76,6 +76,7 @@ def main_keyboard(chat_id: int) -> ReplyKeyboardMarkup:
         [[
             KeyboardButton("Искать"),
             KeyboardButton("Фильтры"),
+            KeyboardButton("Отели", web_app=WebAppInfo(url="https://hotels.skffmassage.com/?v=20")),
             KeyboardButton(toggle_label),
         ]],
         resize_keyboard=True,
