@@ -247,12 +247,14 @@ def _parse_flight_page(session, page_info: dict, destination: str) -> list:
 
     section = None
     offerid = None
+    loc = "11"
     for suffix in ["10", "11", "00"]:
         sid = f"s{dep_dt.day:02d}{dep_dt.month:02d}{suffix}{nights:02d}"
         sec = soup.find("div", id=sid)
         if sec:
             section = sec
             offerid = f"{dep_dt.day:02d}{dep_dt.month:02d}{suffix}{nights:02d}"
+            loc = suffix   # код направления: 10 - Хургада, 11 - Шарм (раньше всегда брали 11 и терялись предложения Хургады)
             break
 
     if not section:
@@ -271,7 +273,7 @@ def _parse_flight_page(session, page_info: dict, destination: str) -> list:
                 ajax_resp = session.get(
                     f"{SITE}/offers_right_loader.php",
                     params={"offerid": offerid, "str": "", "dz": str(nights),
-                            "dat": ts, "loc": "11", "rus": ""},
+                            "dat": ts, "loc": loc, "rus": ""},
                     timeout=20
                 )
                 logger.info(f"AJAX {offerid} status={ajax_resp.status_code} len={len(ajax_resp.text)}")

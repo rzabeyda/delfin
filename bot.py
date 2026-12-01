@@ -631,7 +631,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if data == "menu_rating":
         s = get_settings(chat_id)
         await query.message.edit_text(
-            "🏅 <b>Рейтинг отеля</b>\n<i>по TripAdvisor, из 10. Отели без рейтинга не показываются.</i>",
+            "🏅 <b>Рейтинг отеля</b>\n<i>из 10 (по оценкам TripAdvisor). Отели без рейтинга не показываются.</i>",
             parse_mode="HTML", reply_markup=kb_rating(s.get("rating_min", 0)),
         )
         return
