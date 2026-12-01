@@ -96,8 +96,11 @@ def format_tour(tour: dict) -> tuple:
     # Рейтинг из нашей базы
     rating_str = ""
     try:
-        from ratings import get_rating
-        rating, _ = get_rating(hotel)
+        from filters import ta_rating
+        rating = ta_rating(hotel)
+        if not rating:
+            from ratings import get_rating
+            rating, _ = get_rating(hotel)
         if rating:
             rating_str = f"🏆 Рейтинг: {rating}/10"
     except Exception:
@@ -241,6 +244,9 @@ def fmt_settings(s: dict) -> str:
 
     price_str = price_label(s.get("price_ranges", "any"), int(s.get("price_max", 9999)))
 
+    rating_val = int(float(s.get("rating_min", 0) or 0))
+    rating_str = f"{rating_val}+" if rating_val else "любой"
+
     days_val = int(s.get("days_filter", 60))
 
     chains_val = s.get("chains_filter", "any")
@@ -258,6 +264,7 @@ def fmt_settings(s: dict) -> str:
         f"📅 Вылет: <b>в ближайшие {days_val} дней</b>\n"
         f"💰 Цена: <b>{price_str}</b>\n"
         f"🌟 Звёзды: <b>{s.get('stars_min', 3)}★ — {s.get('stars_max', 5)}★</b>\n"
+        f"🏅 Рейтинг: <b>{rating_str}</b>\n"
         f"{chains_str}\n"
         f"🏙 Город: <b>{city_labels.get(s.get('city_filter', 'all'), 'Все')}</b>"
     )

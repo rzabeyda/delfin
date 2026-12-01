@@ -96,7 +96,10 @@ def kb_settings(chat_id: int) -> InlineKeyboardMarkup:
         ],
         [
             InlineKeyboardButton("🌟 Звёзды",  callback_data="menu_stars"),
+            InlineKeyboardButton("🏅 Рейтинг", callback_data="menu_rating"),
             InlineKeyboardButton("🏨 Отели",   callback_data="menu_chains"),
+        ],
+        [
             InlineKeyboardButton("🏙 Город",   callback_data="menu_city"),
         ],
     ])
@@ -162,8 +165,7 @@ def kb_rating(current: float = 0) -> InlineKeyboardMarkup:
         tick = "✅ " if float(current or 0) == value else ""
         return InlineKeyboardButton(f"{tick}{label}", callback_data=f"rating_{int(value)}")
     return InlineKeyboardMarkup([
-        [b("7+", 7), b("8+", 8), b("9+", 9)],
-        [b("Любой", 0)],
+        [b("7+", 7), b("8+", 8), b("9+", 9), b("Любой", 0)],
         [InlineKeyboardButton("◀️ Назад", callback_data="settings")],
     ])
 
@@ -629,7 +631,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if data == "menu_rating":
         s = get_settings(chat_id)
         await query.message.edit_text(
-            "🏅 <b>Рейтинг отеля</b>\n<i>по Booking, от 1 до 10</i>",
+            "🏅 <b>Рейтинг отеля</b>\n<i>по TripAdvisor, из 10. Отели без рейтинга не показываются.</i>",
             parse_mode="HTML", reply_markup=kb_rating(s.get("rating_min", 0)),
         )
         return

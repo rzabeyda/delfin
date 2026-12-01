@@ -1,3 +1,4 @@
+import json, os
 from datetime import datetime
 from config import MIN_NIGHTS, GOOD_HOTELS, EGYPT_KEYWORDS
 
@@ -6,6 +7,22 @@ ULTRA_AI_KEYWORDS      = ["uai", "ultra all", "ultra-all"]
 BREAKFAST_KEYWORDS     = [" bb", "bb ", "bed & breakfast", "bed and breakfast", "breakfast", "завтраки", "завтрак"]
 ROOM_ONLY_KEYWORDS     = [" ro", "ro ", "room only", "без питания"]
 HALF_BOARD_KEYWORDS    = [" hb", "hb ", "half board", "полупансион"]
+
+
+_TA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ta_ratings.json")
+_ta_cache = {"mtime": None, "data": {}}
+
+
+def ta_rating(hotel_name: str):
+    """Рейтинг отеля из 10 по TripAdvisor (файл обновляется раз в сутки сайтом отелей) или None."""
+    try:
+        m = os.path.getmtime(_TA_FILE)
+        if _ta_cache["mtime"] != m:
+            _ta_cache["data"] = json.load(open(_TA_FILE, encoding="utf-8"))
+            _ta_cache["mtime"] = m
+    except Exception:
+        return None
+    return _ta_cache["data"].get(hotel_name)
 
 
 def is_egypt(destination: str) -> bool:
@@ -145,7 +162,11 @@ def passes_filters(tour: dict, settings: dict = None) -> bool:
     if not _meal_matches(tour.get("meal_plan", ""), "ai,uai"):
         return False
 
-    # фильтра по рейтингу больше нет: рейтинги отелей неточные
+    # рейтинг по TripAdvisor; отели без известного рейтинга при включённом фильтре не показываем
+    if rating_f > 0:
+        r = ta_rating(tour.get("hotel", ""))
+        if r is None or r < rating_f:
+            return False
 
     if not is_good_stars(tour.get("stars", 0), stars_min, stars_max):
         log.info(f"ФИЛЬТР звёзды: {tour.get('stars',0)} не в {stars_min}-{stars_max} | {tour.get('hotel','')}")
