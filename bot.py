@@ -76,7 +76,7 @@ def main_keyboard(chat_id: int) -> ReplyKeyboardMarkup:
         [[
             KeyboardButton("Искать"),
             KeyboardButton("Фильтры"),
-            KeyboardButton("Отели", web_app=WebAppInfo(url="https://hotels.skffmassage.com/?v=20")),
+            KeyboardButton("Отели", web_app=WebAppInfo(url="https://hotels.skffmassage.com/?v=22")),
             KeyboardButton(toggle_label),
         ]],
         resize_keyboard=True,
