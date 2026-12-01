@@ -165,7 +165,7 @@ def kb_rating(current: float = 0) -> InlineKeyboardMarkup:
         tick = "✅ " if float(current or 0) == value else ""
         return InlineKeyboardButton(f"{tick}{label}", callback_data=f"rating_{int(value)}")
     return InlineKeyboardMarkup([
-        [b("3.5+", 7), b("4+", 8), b("4.5+", 9), b("Любой", 0)],
+        [b("7+", 7), b("8+", 8), b("9+", 9), b("Любой", 0)],
         [InlineKeyboardButton("◀️ Назад", callback_data="settings")],
     ])
 
@@ -631,7 +631,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if data == "menu_rating":
         s = get_settings(chat_id)
         await query.message.edit_text(
-            "🏅 <b>Рейтинг отеля</b>\n<i>по TripAdvisor, из 5. Отели без рейтинга не показываются.</i>",
+            "🏅 <b>Рейтинг отеля</b>\n<i>по TripAdvisor, из 10. Отели без рейтинга не показываются.</i>",
             parse_mode="HTML", reply_markup=kb_rating(s.get("rating_min", 0)),
         )
         return
@@ -639,7 +639,7 @@ async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if data.startswith("rating_"):
         value = int(data.split("_")[1])
         set_setting(chat_id, "rating_min", value)
-        await _back_settings(query, chat_id, f"✅ Рейтинг: {value / 2:g}+" if value else "✅ Рейтинг: любой")
+        await _back_settings(query, chat_id, f"✅ Рейтинг: {value}+" if value else "✅ Рейтинг: любой")
         return
 
     if data == "menu_meal":

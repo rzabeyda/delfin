@@ -99,7 +99,7 @@ def format_tour(tour: dict) -> tuple:
         from filters import ta_rating
         rating = ta_rating(hotel)
         if rating:
-            rating_str = f"🏆 TripAdvisor: {float(rating) / 2:.1f}/5"
+            rating_str = f"🏆 TripAdvisor: {float(rating):.1f}/10"
     except Exception:
         pass
 
@@ -242,7 +242,7 @@ def fmt_settings(s: dict) -> str:
     price_str = price_label(s.get("price_ranges", "any"), int(s.get("price_max", 9999)))
 
     rating_val = int(float(s.get("rating_min", 0) or 0))
-    rating_str = f"{rating_val / 2:g}+" if rating_val else "любой"
+    rating_str = f"{rating_val}+" if rating_val else "любой"
 
     days_val = int(s.get("days_filter", 60))
 
