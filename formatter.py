@@ -99,7 +99,7 @@ def format_tour(tour: dict) -> tuple:
         from filters import ta_rating
         rating = ta_rating(hotel)
         if rating:
-            rating_str = f"🏆 Рейтинг: {float(rating):.1f}/10"
+            rating_str = f"🏆 TripAdvisor: {float(rating):.1f}/10"
     except Exception:
         pass
 
