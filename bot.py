@@ -24,7 +24,6 @@ from telegram.ext import (
     ApplicationHandlerStop, filters, ContextTypes,
 )
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-import flights
 from telegram.error import Forbidden, BadRequest
 
 import config
@@ -524,55 +523,10 @@ async def on_text_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
 #  INLINE КНОПКИ
 # ══════════════════════════════════════════════════════════════
 
-def _kb_flights_dest() -> InlineKeyboardMarkup:
-    return InlineKeyboardMarkup([[InlineKeyboardButton(n, callback_data=f"fl_d_{c}") for c, n in flights.DESTS.items()]])
-
-
-async def cmd_flights(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-    if not flights.has_token():
-        await update.message.reply_text("Билеты пока не подключены.")
-        return
-    await update.message.reply_text("✈️ <b>Билеты из Таллина</b>\nКуда смотрим?", parse_mode="HTML", reply_markup=_kb_flights_dest())
-
-
-async def flights_cb(query, ctx):
-    """fl_d_<DEST> - выбор месяца; fl_m_<DEST>_<YYYY-MM> - список; fl_w_/fl_u_ - следить / не следить."""
-    await query.answer()
-    chat_id = query.message.chat_id
-    parts = query.data.split("_")
-    kind = parts[1]
-    if kind == "b":
-        await query.message.edit_text("✈️ <b>Билеты из Таллина</b>\nКуда смотрим?", parse_mode="HTML", reply_markup=_kb_flights_dest())
-        return
-    dest = parts[2]
-    if dest not in flights.DESTS:
-        return
-    if kind == "d":
-        months = flights.months_ahead(4)
-        rows = [[InlineKeyboardButton(flights.month_label(m).capitalize(), callback_data=f"fl_m_{dest}_{m}")] for m in months]
-        rows.append([InlineKeyboardButton("◀️ Назад", callback_data="fl_b")])
-        await query.message.edit_text(f"✈️ <b>Таллин → {flights.DESTS[dest]}</b>\nВыбери месяц вылета:", parse_mode="HTML", reply_markup=InlineKeyboardMarkup(rows))
-        return
-    month = parts[3]
-    if kind == "w":
-        offers = await flights.fetch(dest, month)
-        flights.set_watch(chat_id, dest, month, offers[0]["price"] if offers else None)
-    elif kind == "u":
-        flights.unset_watch(chat_id, dest, month)
-    offers = await flights.fetch(dest, month)
-    watching = flights.is_watching(chat_id, dest, month)
-    btn = InlineKeyboardButton("🔕 Не следить", callback_data=f"fl_u_{dest}_{month}") if watching else InlineKeyboardButton("🔔 Следить за ценой", callback_data=f"fl_w_{dest}_{month}")
-    kb = InlineKeyboardMarkup([[btn], [InlineKeyboardButton("◀️ Месяцы", callback_data=f"fl_d_{dest}")]])
-    await query.message.edit_text(flights.fmt_list(dest, month, offers, watching), parse_mode="HTML", reply_markup=kb, disable_web_page_preview=True)
-
-
 async def on_button(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     if query.data and query.data.startswith("ph_"):
         await _price_history(query, ctx)
-        return
-    if query.data and query.data.startswith("fl_"):
-        await flights_cb(query, ctx)
         return
     if query.data and query.data.startswith("ov_"):
         mode = query.data[3:]
@@ -1064,7 +1018,6 @@ def main():
     app.add_handler(CommandHandler("myid",   cmd_myid))
     app.add_handler(CommandHandler("menu",   cmd_menu))
     app.add_handler(CommandHandler("prices", cmd_prices))
-    app.add_handler(CommandHandler("flights", cmd_flights))
     app.add_handler(CallbackQueryHandler(on_button))
     async def on_error(update, context):
         err = context.error
@@ -1103,11 +1056,6 @@ def main():
         misfire_grace_time=1800,
     )
 
-    async def scheduled_flights():
-        await flights.check_watches(app.bot)
-
-    scheduler.add_job(scheduled_flights, trigger="interval", minutes=180, id="flights", max_instances=1)
-
     for uid in config.ALLOWED_USERS:
         add_user(uid, "auto")
         logger.info(f"✅ Авто-подписан: {uid}")
@@ -1121,7 +1069,6 @@ def main():
                 BotCommand("last",   "Последние найденные туры"),
                 BotCommand("status", "Статус бота"),
                 BotCommand("prices", "График цен в целом"),
-                BotCommand("flights", "Билеты Таллин - Египет"),
                 BotCommand("menu",   "Обновить кнопки внизу"),
                 BotCommand("stop",   "Выключить рассылку"),
             ])
