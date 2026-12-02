@@ -1074,6 +1074,11 @@ def main():
             ])
         except Exception as e:
             logger.warning(f"set_my_commands: {e}")
+        try:   # кнопка рядом с полем ввода: открывает приложение «Отели» (каталог отелей и рейсы)
+            from telegram import MenuButtonWebApp
+            await app.bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Открыть", web_app=WebAppInfo(url="https://hotels.skffmassage.com/?v=20261202c")))
+        except Exception as e:
+            logger.warning(f"set_chat_menu_button: {e}")
         logger.info(f"⏰ Планировщик: каждые {config.CHECK_INTERVAL_MINUTES} мин")
         await run_check(app=app, notify_users=True)
 
